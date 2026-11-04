@@ -242,14 +242,14 @@ export default class ScratchJr {
 
   static editorEvents() {
     document.ongesturestart = undefined;
-    document.onmousemove = function (e) {
+    document.onpointermove = function (e) {
       e.preventDefault();
     };
-    window.onmousedown = ScratchJr.unfocus;
+    window.onpointerdown = ScratchJr.unfocus;
     if (isTablet) {
-      window.onmouseup = undefined;
+      window.onpointerup = undefined;
     } else {
-      window.onmouseup = undefined;
+      window.onpointerup = undefined;
     }
   }
 
@@ -530,8 +530,7 @@ export default class ScratchJr {
   static fullScreen(e) {
     if (gn("full").className == "fullscreen") {
       onBackButtonCallback.push(function () {
-        var fakeEvent = document.createEvent("TouchEvent");
-        fakeEvent.initTouchEvent();
+        var fakeEvent = new Event("pointerup", { cancelable: true });
         ScratchJr.quitFullScreen(fakeEvent);
       });
 
@@ -712,7 +711,7 @@ export default class ScratchJr {
 
   static setupKeypad() {
     keypad = newHTML("div", "picokeyboard", frame);
-    keypad.onmousedown = ScratchJr.eatEvent;
+    keypad.onpointerdown = ScratchJr.eatEvent;
     var pad = newHTML("div", "insidekeyboard", keypad);
     for (var i = 1; i < 10; i++) {
       ScratchJr.keyboardAddKey(pad, i, "onekey");
@@ -779,7 +778,7 @@ export default class ScratchJr {
     var keym = newHTML("div", c, p);
     var mk = newHTML("span", undefined, keym);
     mk.textContent = str ? str : "";
-    keym.onmousedown = ScratchJr.numEditKey;
+    keym.onpointerdown = ScratchJr.numEditKey;
   }
 
   /////////////////////////////////////////////////
@@ -1031,8 +1030,7 @@ export default class ScratchJr {
    */
   static goBack() {
     if (onBackButtonCallback.length === 0) {
-      var e = document.createEvent("TouchEvent");
-      e.initTouchEvent();
+      var e = new Event("pointerup", { cancelable: true });
       e.preventDefault();
       e.stopPropagation();
       ScratchJr.saveAndFlip(e);

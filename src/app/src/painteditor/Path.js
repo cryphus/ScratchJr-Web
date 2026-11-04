@@ -639,10 +639,10 @@ export default class Path {
             }
             cp = Path.getDot(g, cmd, pt);
             res.push(cp);
-            cp.onmouseover = function (evt) {
+            cp.onpointerover = function (evt) {
                 Path.highlightDot(evt);
             };
-            cp.onmouseout = function (evt) {
+            cp.onpointerout = function (evt) {
                 Path.unhighlightDot(evt);
             };
         }
@@ -668,10 +668,10 @@ export default class Path {
             }
         }
         res.push(cp);
-        cp.onmouseover = function (evt) {
+        cp.onpointerover = function (evt) {
             Path.highlightDot(evt);
         };
-        cp.onmouseout = function (evt) {
+        cp.onpointerout = function (evt) {
             Path.unhighlightDot(evt);
         };
         return res;

@@ -23,8 +23,8 @@ export default class Home {
         var inner = newHTML('div', 'inner', frame);
         var div = newHTML('div', 'scrollarea', inner);
         div.setAttribute('id', 'scrollarea');
-        frame.onmousedown = Home.handleTouchStart;
-        frame.onmouseup = Home.handleTouchEnd;
+        frame.onpointerdown = Home.handleTouchStart;
+        frame.onpointerup = Home.handleTouchEnd;
         Home.displayYourProjects();
     }
 
@@ -56,7 +56,7 @@ export default class Home {
             holdit(Home.actionTarget);
         }
         function holdit () {
-            frame.onmousemove = Home.handleMove;
+            frame.onpointermove = Home.handleMove;
             var repeat = function () {
                 if (Home.actionTarget && (Home.actionTarget.childElementCount > 2)) {
                     Home.actionTarget.childNodes[Home.actionTarget.childElementCount - 1].style.visibility = 'visible';
@@ -101,13 +101,13 @@ export default class Home {
     static handleTouchEnd (e) {
         e.preventDefault();
         e.stopPropagation();
-        if (e.touches && (e.touches.length > 1)) {
+        if (e.isPrimary === false) {
             return;
         }
         if (isTablet) {
-            frame.onmousemove = undefined;
+            frame.onpointermove = undefined;
         } else {
-            frame.onmousemove = undefined;
+            frame.onpointermove = undefined;
         }
         if (timeoutEvent) {
             clearTimeout(timeoutEvent);
@@ -308,22 +308,9 @@ export default class Home {
 
 class Events {
     static getTargetPoint (e) {
-        if (isTablet) {
-            if (e.touches && (e.touches.length > 0)) {
-                return {
-                    x: e.touches[0].pageX,
-                    y: e.touches[0].pageY
-                };
-            } else if (e.changedTouches) {
-                return {
-                    x: e.changedTouches[0].pageX,
-                    y: e.changedTouches[0].pageY
-                };
-            }
-        }
         return {
-            x: e.clientX,
-            y: e.clientY
+            x: e.pageX,
+            y: e.pageY
         };
     }
 }

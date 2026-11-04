@@ -1,8 +1,12 @@
 /*
-the caller should define the window event and call startDrag with the appropiate values
+the caller should define the pointerdown event and call startDrag with the appropiate values
+
+Dragging is driven by Pointer Events, so mouse, touch and pen input share one
+code path. A drag follows the pointer that started it (activePointerId) and
+ignores any other pointer until it is released or cancelled.
 */
 
-import {gn, scaleMultiplier, isTablet} from './lib';
+import {gn, scaleMultiplier, isPrimaryPointer} from './lib';
 
 let dragged = false;
 let dragthumbnail;
@@ -23,6 +27,9 @@ let pinchcenter = {
     distance: 0
 };
 let lastZoomScale = 1;
+let activePointerId;
+// Pointers currently pressed, keyed by pointerId (used by two finger gestures)
+const activePointers = new Map();
 
 export default class Events {
     // Getters/setters for globally used properties
@@ -90,11 +97,18 @@ export default class Events {
         return pinchcenter;
     }
 
+    // Number of pointers currently pressed anywhere in the window
+    static get pointerCount () {
+        return activePointers.size;
+    }
+
     // Instead of popping the dragging block, etc to the outer-most frame,
     // which causes delays while the content is reflowed, we create a
     // small drag div that is a parent of frame that the dragging block
     // can be a child of. This improves dragging performance.
     static init () {
+        Events.trackPointers();
+        Events.panPageOnBackgroundDrag();
         dragDiv = document.createElement('div');
         dragDiv.id = 'dragDiv';
         dragDiv.style.position = 'absolute';
@@ -106,8 +120,69 @@ export default class Events {
         var frameDiv = gn('frame');
         frameDiv.appendChild(dragDiv);
     }
+    // Keeps activePointers up to date so multi pointer gestures (pinch zoom in
+    // the paint editor) can read the position of every finger.
+    static trackPointers () {
+        var remember = function (e) {
+            if (e.type == 'pointerdown' || activePointers.has(e.pointerId)) {
+                activePointers.set(e.pointerId, e);
+            }
+        };
+        var forget = function (e) {
+            activePointers.delete(e.pointerId);
+        };
+        window.addEventListener('pointerdown', remember, true);
+        window.addEventListener('pointermove', remember, true);
+        window.addEventListener('pointerup', forget, true);
+        window.addEventListener('pointercancel', forget, true);
+    }
+
+    // When the editor is larger than the window, dragging an area that does
+    // not start a drag of its own (empty stage, palette or scripts background
+    // that cannot scroll, ...) pans the page instead of needing the scrollbar.
+    // The decision is taken on the first pointermove, after every pointerdown
+    // handler had the chance to claim the pointer by installing window.onpointermove.
+    static panPageOnBackgroundDrag () {
+        var panning;
+        var lastX;
+        var lastY;
+        var stop = function () {
+            panning = undefined;
+        };
+        window.addEventListener('pointerdown', function (e) {
+            var root = document.documentElement;
+            var scrollable = (root.scrollHeight > root.clientHeight) || (root.scrollWidth > root.clientWidth);
+            if (!scrollable || !isPrimaryPointer(e)) {
+                return;
+            }
+            panning = {id: e.pointerId, claimed: undefined};
+            lastX = e.clientX;
+            lastY = e.clientY;
+        });
+        window.addEventListener('pointermove', function (e) {
+            if (!panning || e.pointerId != panning.id) {
+                return;
+            }
+            if (panning.claimed == undefined) {
+                panning.claimed = !!window.onpointermove;
+            }
+            if (panning.claimed) {
+                return;
+            }
+            window.scrollBy(lastX - e.clientX, lastY - e.clientY);
+            lastX = e.clientX;
+            lastY = e.clientY;
+        });
+        window.addEventListener('pointerup', stop);
+        window.addEventListener('pointercancel', stop);
+    }
+
     static startDrag (e, c, atstart, atend, atdrag, atclick, athold) {
+        if (!isPrimaryPointer(e)) {
+            return;
+        }
         dragged = false;
+        activePointerId = e.pointerId;
         var pt = Events.getTargetPoint(e);
         dragmousex = pt.x;
         dragmousey = pt.y;
@@ -120,29 +195,20 @@ export default class Events {
             Events.holdit(c, athold);
         }
         updatefcn = atdrag;
-        if (isTablet) { // startDrag event setting
-            delta = 10 * scaleMultiplier;
-            window.onmousemove = function (evt) {
+        // fingers and pens are less precise than a mouse: allow more slack
+        // before a press turns into a drag
+        delta = (e.pointerType == 'mouse') ? 7 : 10 * scaleMultiplier;
+        window.onpointermove = function (evt) {
+            if (evt.pointerId == activePointerId) {
                 Events.mouseMove(evt);
-            };
-            window.onmouseup = function (evt) {
+            }
+        };
+        window.onpointerup = function (evt) {
+            if (evt.pointerId == activePointerId) {
                 Events.mouseUp(evt);
-            };
-            window.ontouchleave = function (evt) {
-                Events.mouseUp(evt);
-            };
-            window.ontouchcancel = function (evt) {
-                Events.mouseUp(evt);
-            };
-        } else {
-            delta = 7;
-            window.onmousemove = function (evt) {
-                Events.mouseMove(evt);
-            };
-            window.onmouseup = function (evt) {
-                Events.mouseUp(evt);
-            };
-        }
+            }
+        };
+        window.onpointercancel = window.onpointerup;
     }
 
     static holdit (c, fcn) {
@@ -213,15 +279,9 @@ export default class Events {
     }
 
     static clearEvents () {
-        if (isTablet) { // clearEvents
-            window.onmousemove = undefined;
-            window.onmouseup = undefined;
-        } else {
-            window.onmousemove = function (e) {
-                e.preventDefault();
-            };
-            window.onmouseup = undefined;
-        }
+        window.onpointermove = undefined;
+        window.onpointerup = undefined;
+        window.onpointercancel = undefined;
     }
 
     static performMouseUpAction (e) {
@@ -257,12 +317,11 @@ export default class Events {
     }
 
     static centerDraggedBlock (e) {
-        var pointer = e.touches && e.touches.length ? e.touches[0] :
-            (e.changedTouches && e.changedTouches.length ? e.changedTouches[0] : e);
+        // viewport coordinates, like getBoundingClientRect()
         var rect = dragcanvas.getBoundingClientRect();
         Events.move3D(dragcanvas,
-            pointer.clientX - rect.left - rect.width / 2,
-            pointer.clientY - rect.top - rect.height / 2);
+            e.clientX - rect.left - rect.width / 2,
+            e.clientY - rect.top - rect.height / 2);
     }
 
 
@@ -271,7 +330,7 @@ export default class Events {
     .m42 – corresponds to the ‘y’ value of a WebKitCSSMatrix
     
     
-    The clientX read-only property of the MouseEvent interface provides the horizontal 
+    The clientX read-only property of the PointerEvent interface provides the horizontal 
     coordinate within the application's client area at which the event occurred 
     (as opposed to the coordinates within the page). 
     
@@ -281,33 +340,30 @@ export default class Events {
     */
 
     static getTargetPoint (e) {
-        if (isTablet) {
-            if (e.touches && (e.touches.length > 0)) {
-                return {
-                    x: e.touches[0].pageX,
-                    y: e.touches[0].pageY
-                };
-            } else if (e.changedTouches) {
-                return {
-                    x: e.changedTouches[0].pageX,
-                    y: e.changedTouches[0].pageY
-                };
-            }
-        }
+        // document coordinates: hit testing compares against offsetLeft/offsetTop
+        // sums (globalx, localx, hitRect), which are relative to the document
+        // and therefore unaffected by page scrolling
         return {
-            x: e.clientX,
-            y: e.clientY
+            x: e.pageX,
+            y: e.pageY
         };
     }
 
-    static updatePinchCenter (e) {
-        if (e.touches.length != 2) {
+    // The two pointers of a pinch gesture, or undefined when there aren't two
+    static pinchPointers () {
+        var pts = Array.from(activePointers.values());
+        return (pts.length == 2) ? pts : undefined;
+    }
+
+    static updatePinchCenter () {
+        var pts = Events.pinchPointers();
+        if (!pts) {
             return;
         }
-        var x1 = e.touches[0].clientX,
-            y1 = e.touches[0].clientY;
-        var x2 = e.touches[1].clientX,
-            y2 = e.touches[1].clientY;
+        var x1 = pts[0].clientX,
+            y1 = pts[0].clientY;
+        var x2 = pts[1].clientX,
+            y2 = pts[1].clientY;
         var cx = x1 + (x2 - x1) / 2,
             cy = y1 + (y2 - y1) / 2;
         var d = Math.sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
@@ -318,14 +374,15 @@ export default class Events {
         };
     }
 
-    static zoomScale (e) {
-        if (e.touches.length !== 2) {
+    static zoomScale () {
+        var pts = Events.pinchPointers();
+        if (!pts) {
             return lastZoomScale;
         }
-        var x1 = e.touches[0].clientX,
-            y1 = e.touches[0].clientY;
-        var x2 = e.touches[1].clientX,
-            y2 = e.touches[1].clientY;
+        var x1 = pts[0].clientX,
+            y1 = pts[0].clientY;
+        var x2 = pts[1].clientX,
+            y2 = pts[1].clientY;
         var d = Math.sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
         lastZoomScale = d / pinchcenter.distance;
         return lastZoomScale;

@@ -70,22 +70,22 @@ export default class Menu {
             drawThumbnail(img, micon);
         }
         if (isTablet) {
-            cs.onmousedown = function (evt) {
+            cs.onpointerdown = function (evt) {
                 handleTouchStart(evt);
             };
         } else {
-            cs.onmouseover = function (evt) {
+            cs.onpointerover = function (evt) {
                 Menu.highlightdot(evt);
             };
-            cs.onmouseout = function (evt) {
+            cs.onpointerout = function (evt) {
                 Menu.unhighlightdot(evt);
             };
-            cs.onmousedown = function (evt) {
+            cs.onpointerdown = function (evt) {
                 fcn(evt, mu, block, c);
             };
         }
         function handleTouchStart (e) {
-            if (isTablet && e.touches && (e.touches.length > 1)) {
+            if (e.isPrimary === false) {
                 return;
             }
             e.preventDefault();

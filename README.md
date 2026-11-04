@@ -61,7 +61,9 @@ of javascript, making dmg/exe files and installers.
 
 * The HTML5 side of Scratch Jr very close to the original ios / android versions.  Some changes had to be made to load modules correctly inside of the electron environment.  
 * Minor changes were made to the CSS stylesheets to support resizing.
-* Touch events were translated to mouse events.
+* Input is handled with [Pointer Events](https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events)
+  (`pointerdown` / `pointermove` / `pointerup` / `pointercancel`), so mouse, touchpad, touch screen
+  and pen input share one code path. See `docs/pointer-events.md`.
 
  
 ## ElectronDesktopInterface as a third tabletInterface

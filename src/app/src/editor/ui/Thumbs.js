@@ -68,7 +68,7 @@ export default class Thumbs {
     }
 
     static pageMouseDown (e) {
-        if (isTablet && e.touches && (e.touches.length > 1)) {
+        if (e.isPrimary === false) {
             return;
         }
         if (ScratchJr.onHold) {
@@ -354,11 +354,11 @@ export default class Thumbs {
         img.setAttribute('class', 'unselectable');
         tb.setAttribute('id', 'emptypage');
         if (isTablet) {
-            tb.onmousedown = function (evt) {
+            tb.onpointerdown = function (evt) {
                 Thumbs.clickOnEmptyPage(evt);
             };
         } else {
-            tb.onmousedown = function (evt) {
+            tb.onpointerdown = function (evt) {
                 Thumbs.clickOnEmptyPage(evt);
             };
         }
@@ -366,7 +366,7 @@ export default class Thumbs {
     }
 
     static clickOnEmptyPage (e) {
-        if (isTablet && e.touches && (e.touches.length > 1)) {
+        if (e.isPrimary === false) {
             return;
         }
         ScratchAudio.sndFX('tap.wav');

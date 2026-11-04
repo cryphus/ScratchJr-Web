@@ -233,11 +233,11 @@ export default class BlockArg {
         if (!this.daddy.inpalette) {
             var ba = this;
             if (isTablet) {
-                ba.button.onmousedown = function (evt) {
+                ba.button.onpointerdown = function (evt) {
                     ba.pressDropDown(evt, fcn);
                 };
             } else {
-                ba.button.onmousedown = function (evt) {
+                ba.button.onpointerdown = function (evt) {
                     ba.pressDropDown(evt, fcn);
                 };
             // Expand the parent div to incorporate the size of the button,
@@ -299,7 +299,7 @@ export default class BlockArg {
     }
 
     pressDropDown (e, fcn) {
-        if (isTablet && e.touches && (e.touches.length > 1)) {
+        if (e.isPrimary === false) {
             return;
         }
         if (ScratchJr.onHold) {

@@ -49,11 +49,11 @@ export default class PaintUndo {
         button.setAttribute('id', prefix + key);
         if (fcn) {
             if (isTablet) {
-                button.onmousedown = function (evt) {
+                button.onpointerdown = function (evt) {
                     fcn(evt);
                 };
             } else {
-                button.onmousedown = function (evt) {
+                button.onpointerdown = function (evt) {
                     fcn(evt);
                 };
             }
@@ -94,7 +94,7 @@ export default class PaintUndo {
     //////////////////////////////////
 
     static undo (e) {
-        if (e.touches && (e.touches.length > 1)) {
+        if (e.isPrimary === false) {
             return;
         }
         e.preventDefault();
@@ -117,7 +117,7 @@ export default class PaintUndo {
     }
 
     static redo (e) {
-        if (e.touches && (e.touches.length > 1)) {
+        if (e.isPrimary === false) {
             return;
         }
         e.preventDefault();

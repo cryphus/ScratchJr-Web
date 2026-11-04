@@ -12,7 +12,7 @@ import Page from './Page';
 import {newHTML, newDiv, gn,
     getIdFor, setProps,
     scaleMultiplier, setCanvasSize,
-    globaly, globalx} from '../../utils/lib';
+    globaly, globalx, isPrimaryPointer} from '../../utils/lib';
 
 export default class Stage {
     constructor (div) {
@@ -28,7 +28,7 @@ export default class Stage {
             position: 'absolute'
         });
         var me = this;
-        this.div.onmousedown = function (evt) {
+        this.div.onpointerdown = function (evt) {
             me.mouseDown(evt);
         };
         
@@ -300,10 +300,10 @@ export default class Stage {
 
 
     mouseDown (e) {
-       /* if (e.touches && (e.touches.length > 1)) {
+        if (!isPrimaryPointer(e)) {
             return;
-        }*/
-        
+        }
+
         if (ScratchJr.onHold) {
             return;
         }
@@ -422,10 +422,10 @@ export default class Stage {
 
     setEvents () {
         var me = this;
-        window.onmousemove = function (evt) {
+        window.onpointermove = function (evt) {
             me.mouseMove(evt);
         };
-        window.onmouseup = function (evt) {
+        window.onpointerup = function (evt) {
             me.mouseUp(evt);
         };
     }

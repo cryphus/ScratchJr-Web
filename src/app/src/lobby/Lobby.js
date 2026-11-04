@@ -45,42 +45,42 @@ export default class Lobby {
             gn('settings').style.visibility = 'hidden';
         }
 
-        gn('hometab').onmousedown = function () {
+        gn('hometab').onpointerdown = function () {
             if (gn('hometab').className != 'home on') {
                 Lobby.setPage('home');
             }
         };
-        gn('helptab').onmousedown = function () {
+        gn('helptab').onpointerdown = function () {
             if (gn('helptab').className != 'help on') {
                 Lobby.setPage('help');
             }
         };
-        gn('booktab').onmousedown = function () {
+        gn('booktab').onpointerdown = function () {
             if (gn('booktab').className != 'book on') {
                 Lobby.setPage('book');
             }
         };
-        gn('geartab').onmousedown = function () {
+        gn('geartab').onpointerdown = function () {
             if (gn('geartab').className != 'gear on') {
                 Lobby.setPage('gear');
             }
         };
-        gn('abouttab').onmousedown = function () {
+        gn('abouttab').onpointerdown = function () {
             if (gn('abouttab').className != 'tab on') {
                 Lobby.setSubMenu('about');
             }
         };
-        gn('interfacetab').onmousedown = function () {
+        gn('interfacetab').onpointerdown = function () {
             if (gn('interfacetab').className != 'tab on') {
                 Lobby.setSubMenu('interface');
             }
         };
-        gn('painttab').onmousedown = function () {
+        gn('painttab').onpointerdown = function () {
             if (gn('painttab').className != 'tab on') {
                 Lobby.setSubMenu('paint');
             }
         };
-        gn('blockstab').onmousedown = function () {
+        gn('blockstab').onpointerdown = function () {
             if (gn('booktab').className != 'tab2 on') {
                 Lobby.setSubMenu('blocks');
             }
@@ -138,7 +138,7 @@ export default class Lobby {
     }
 
     static loadProjects (p) {
-        document.onmousemove = undefined;
+        document.onpointermove = undefined;
         gn('topsection').className = 'topsection home';
         gn('tabheader').textContent = Localization.localize('MY_PROJECTS');
         gn('subtitle').textContent = '';
@@ -159,7 +159,7 @@ export default class Lobby {
         gn('wrapc').className = 'contentwrap noscroll';
         var div = newHTML('div', 'htmlcontents help', p);
         div.setAttribute('id', 'htmlcontents');
-        document.onmousemove = function (e) {
+        document.onpointermove = function (e) {
             e.preventDefault();
         };
         Samples.init();
@@ -199,7 +199,7 @@ export default class Lobby {
             languageButton = newHTML('div', 'localizationselect' + selected, languageButtons);
             languageButton.textContent = l;
 
-            languageButton.onmousedown = function (e) {
+            languageButton.onpointerdown = function (e) {
                 ScratchAudio.sndFX('tap.wav');
                 let newLocale = window.Settings.supportedLocales[e.target.textContent];
                 Cookie.set('localization', newLocale);
@@ -213,7 +213,7 @@ export default class Lobby {
         if (busy) {
             return;
         }
-        document.onmousemove = undefined;
+        document.onpointermove = undefined;
         busy = true;
         ScratchAudio.sndFX('tap.wav');
         Lobby.selectSubButton(page);
@@ -230,14 +230,14 @@ export default class Lobby {
             Lobby.loadLink(div, url, 'contentwrap scroll', 'htmlsubpagecontents scrolled');
             break;
         case 'interface':
-            document.onmousemove = function (e) {
+            document.onpointermove = function (e) {
                 e.preventDefault();
             };
             url = host + 'interface.html';
             Lobby.loadLink(div, url, 'contentwrap noscroll', 'htmlsubpagecontents fixed');
             break;
         case 'paint':
-            document.onmousemove = function (e) {
+            document.onpointermove = function (e) {
                 e.preventDefault();
             };
             url = host + 'paint.html';

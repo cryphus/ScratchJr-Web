@@ -16,7 +16,8 @@ import Camera from './Camera';
 import Events from '../utils/Events';
 import Transform from './Transform';
 import Vector from '../geom/Vector';
-import {gn, newHTML, setCanvasSize, isTablet, getIdFor, isAndroid, setProps, hitRect, frame} from '../utils/lib';
+import {gn, newHTML, setCanvasSize, isTablet, getIdFor, isAndroid, setProps, hitRect, frame,
+    isPrimaryPointer} from '../utils/lib';
 
 // Originally several files (Paint.js, PaintIO.js, PaintLayout.js)
 // were all contributing utility functions to the Paint object.
@@ -184,13 +185,12 @@ export default class Paint {
         } else {
             Paint.initSprite(sw, sh);
         }
-        window.onmousedown = Paint.detectGesture;
+        window.onpointerdown = Paint.detectGesture;
         window.ondevicemotion = undefined;
 
         // Set the back button callback
         ScratchJr.onBackButtonCallback.push(function () {
-            var e = document.createEvent('TouchEvent');
-            e.initTouchEvent();
+            var e = new Event("pointerup", { cancelable: true });
             Paint.backToProject(e);
         });
     }
@@ -200,32 +200,28 @@ export default class Paint {
 
 
     static blockGestures (e) {
-        if (!e.touches) {
-            return;
-        }
-        if (e.touches.length == 4) {
+        if (Events.pointerCount == 4) {
             Paint.ignore(e);
         }
     }
 
     static detectGesture (e) {
-       /* if (!e.touches) {
+        if (!isPrimaryPointer(e)) {
             return;
-        }*/
+        }
         if (Camera.active) {
             return;
         }
         Paint.clearEvents(e);
         initialPoint = PaintAction.getScreenPt(e);
         deltaPoint = PaintAction.getScreenPt(e);
-        //var n = Math.min(3, e.touches.length);
        // var cmdForGesture = [Paint.ignore, Paint.mouseDown, Paint.pinchStart, Paint.Scroll];
         Paint.mouseDown(e);
     }
 
     static clearEvents (e) {
-        window.onmousemove = undefined;
-        window.onmouseup = undefined;
+        window.onpointermove = undefined;
+        window.onpointerup = undefined;
         if (PaintAction.currentshape) {
             PaintAction.stopAction(e);
         }
@@ -246,10 +242,10 @@ export default class Paint {
         }
         Ghost.clearLayer();
         initialPoint = PaintAction.getScreenPt(e);
-        window.onmousemove = function (evt) {
+        window.onpointermove = function (evt) {
             Paint.dragBackground(evt);
         };
-        window.onmouseup = function () {
+        window.onpointerup = function () {
             Paint.bounceBack();
             Paint.setCanvasTransform(currentZoom);
             PaintAction.clearEvents();
@@ -262,13 +258,13 @@ export default class Paint {
         if (PaintAction.currentshape) {
             return;
         }
-        window.onmousemove = function () {
+        window.onpointermove = function () {
             Paint.gestureStart(e);
         };
     }
 
     static gestureStart (e) {
-        window.onmousemove = undefined;
+        window.onpointermove = undefined;
         var skipmodes = ['path', 'ellipse', 'rect'];
         if (skipmodes.indexOf(mode) > -1) {
             if (PaintAction.currentshape && PaintAction.currentshape.parentNode) {
@@ -277,17 +273,17 @@ export default class Paint {
         }
         Ghost.clearLayer();
         Events.scaleStartsAt = currentZoom;
-        Events.updatePinchCenter(e);
+        Events.updatePinchCenter();
         initialPoint = PaintAction.zoomPt(Events.pinchcenter);
         Events.clearEvents();
         Events.clearDragAndDrop();
-        window.onmousemove = Paint.gestureChange;
-        window.onmouseup = Paint.gestureEnd;
+        window.onpointermove = Paint.gestureChange;
+        window.onpointerup = Paint.gestureEnd;
     }
 
     static gestureChange (e) {
         e.preventDefault();
-        var scale = Math.min(maxZoom, Events.scaleStartsAt * Events.zoomScale(e));
+        var scale = Math.min(maxZoom, Events.scaleStartsAt * Events.zoomScale());
         scale = Math.max(minZoom, scale);
         var mc = gn('maincanvas');
         var w = mc.offsetWidth * scale;
@@ -304,9 +300,9 @@ export default class Paint {
 
     static gestureEnd (e) {
         e.preventDefault();
-        window.onmousemove = undefined;
-        window.onmouseup = undefined;
-        var scale = Math.min(maxZoom, Events.scaleStartsAt * Events.zoomScale(e));
+        window.onpointermove = undefined;
+        window.onpointerup = undefined;
+        var scale = Math.min(maxZoom, Events.scaleStartsAt * Events.zoomScale());
         scale = Math.max(minZoom, scale);
         Paint.updateZoomScale(scale);
         var pt = PaintAction.zoomPt(Events.pinchcenter);
@@ -325,7 +321,7 @@ export default class Paint {
     }
 
     static mouseDown (e) {
-        if ((isTablet && e.target.onmousedown) || e.target.onmousedown) {
+        if ((isTablet && e.target.onpointerdown) || e.target.onpointerdown) {
             return;
         }
         var pt = Events.getTargetPoint(e);
@@ -345,9 +341,9 @@ export default class Paint {
         paintFrame.className = 'paintframe disappear';
         frame.style.display = 'block';
         ScratchJr.editorEvents();
-        window.onmousemove = undefined;
-        window.onmouseup = undefined;
-        window.onmousemove = undefined;
+        window.onpointermove = undefined;
+        window.onpointerup = undefined;
+        window.onpointermove = undefined;
         Alert.close();
         Paint.clearWorkspace();
         PaintUndo.buffer = [];
@@ -367,7 +363,7 @@ export default class Paint {
         if (PaintAction.dragGroup.length > 0) {
             return;
         }
-        if (e.touches && (e.touches.length > 1)) {
+        if (e.isPrimary === false) {
             return;
         }
         Path.quitEditMode();
@@ -399,7 +395,7 @@ export default class Paint {
     /////////////////////////
 
     static setMode (e) {
-        if (e.touches && (e.touches.length > 1)) {
+        if (e.isPrimary === false) {
             return;
         }
         e.preventDefault();
@@ -589,9 +585,9 @@ export default class Paint {
         var clicky = newHTML('div', 'paintdone', pt);
         clicky.id = 'donecheck';
         if (isTablet) {
-            clicky.onmousedown = Paint.backToProject;
+            clicky.onpointerdown = Paint.backToProject;
         } else {
-            clicky.onmousedown = Paint.backToProject;
+            clicky.onpointerdown = Paint.backToProject;
         }
     }
 
@@ -604,7 +600,7 @@ export default class Paint {
         ti.name = 'name';
         ti.maxLength = 25;
         ti.firstTime = true;
-        ti.onmousedown = () => {};
+        ti.onpointerdown = () => {};
         ti.onfocus = Paint.nameFocus;
         ti.onblur = Paint.nameBlur;
         ti.onkeypress = Paint.handleNamePress;
@@ -694,9 +690,9 @@ export default class Paint {
             var icon = newHTML('div', 'tool ' + list[i] + ' off', but);
             icon.setAttribute('key', list[i]);
             if (isTablet) {
-                icon.onmousedown = Paint.setMode;
+                icon.onpointerdown = Paint.setMode;
             } else {
-                icon.onmousedown = Paint.setMode;
+                icon.onpointerdown = Paint.setMode;
             }
         }
     }
@@ -707,7 +703,7 @@ export default class Paint {
         for (var i = 0; i < pensizes.length; i++) {
             var ps = newHTML('div', 'pensizeholder', section);
             ps.key = i;
-            ps.onmousedown = function (e) {  // eslint-disable-line no-loop-func
+            ps.onpointerdown = function (e) {  // eslint-disable-line no-loop-func
                 e.preventDefault();
                 e.stopPropagation();
                 var n = Number(this.key);
@@ -772,7 +768,7 @@ export default class Paint {
             var but = newHTML('div', 'element off', pal);
             var icon = newHTML('div', 'tool ' + list[i] + ' off', but);
             icon.setAttribute('key', list[i]);
-            icon.onmousedown = Paint.setMode;
+            icon.onpointerdown = Paint.setMode;
         }
     }
 
@@ -792,16 +788,16 @@ export default class Paint {
             fc.style.display = 'none';
         }
 
-        fc.onmousedown = Paint.setMode;
+        fc.onpointerdown = Paint.setMode;
         var captureContainer = newHTML('div', 'snapshot-container', gn('backdrop'));
         captureContainer.setAttribute('id', 'capture-container');
         var capture = newHTML('div', 'snapshot', captureContainer);
         capture.setAttribute('id', 'capture');
         capture.setAttribute('key', 'camerasnap');
-        capture.onmousedown = Paint.setMode;
+        capture.onpointerdown = Paint.setMode;
         var cc = newHTML('div', 'cameraclose', topbar);
         cc.setAttribute('id', 'cameraclose');
-        cc.onmousedown = Paint.closeCameraMode;
+        cc.onpointerdown = Paint.closeCameraMode;
     }
 
     static closeCameraMode () {
@@ -875,7 +871,7 @@ export default class Paint {
             sf = newHTML('div', 'splasharea off', colour);
             Paint.setSplashColor(sf, splash, swatchlist[i]);
             Paint.addImageUrl(sf, splashshade);
-            colour.onmousedown = Paint.selectSwatch;
+            colour.onpointerdown = Paint.selectSwatch;
         }
         Paint.setSwatchColor(gn('swatches').childNodes[swatchlist.indexOf('#1C1C1C')]);
     }
@@ -893,7 +889,7 @@ export default class Paint {
     }
 
     static selectSwatch (e) {
-        if (e.touches && (e.touches.length > 1)) {
+        if (e.isPrimary === false) {
             return;
         }
         e.preventDefault();
@@ -977,8 +973,8 @@ export default class Paint {
         div.style.background = '#F5F2F7';
         div.style.top = '0px';
         div.style.left = '0px';
-        window.onmousemove = undefined;
-        window.onmouseup = undefined;
+        window.onpointermove = undefined;
+        window.onpointerup = undefined;
         root = SVGTools.create(div);
         root.setAttribute('class', 'active3d');
         window.xform = Transform.getTranslateTransform();

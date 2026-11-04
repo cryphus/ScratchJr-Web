@@ -15,6 +15,7 @@ import {
   setProps,
   newCanvas,
   frame,
+  isPrimaryPointer,
 } from "../../utils/lib";
 import Project from "../ui/Project";
 
@@ -60,7 +61,7 @@ export default class Library {
     libFrame.className = "libframe appear";
     libFrame.focus();
     selectedOne = undefined;
-    gn("okbut").onmousedown =
+    gn("okbut").onpointerdown =
       type == "costumes"
         ? Library.closeSpriteSelection
         : Library.closeBkgSelection;
@@ -68,18 +69,17 @@ export default class Library {
     Library.createScrollPanel();
     Library.addThumbnails(type);
 
-    window.onmousedown = undefined;
-    window.onmouseup = undefined;
-    document.onmousemove = undefined;
+    window.onpointerdown = undefined;
+    window.onpointerup = undefined;
+    document.onpointermove = undefined;
     window.onresize = undefined;
 
     gn("library_paintme").style.opacity = 1;
-    gn("library_paintme").onmousedown = Library.editResource;
+    gn("library_paintme").onpointerdown = Library.editResource;
 
     // Set the back button callback
     ScratchJr.onBackButtonCallback.push(function () {
-      var e = document.createEvent("TouchEvent");
-      e.initTouchEvent();
+      var e = new Event("pointerup", { cancelable: true });
       Library.cancelPick(e);
     });
   }
@@ -107,11 +107,11 @@ export default class Library {
     var buttons = newHTML("div", "bkgbuttons", gn("libactions"));
     var paintme = newHTML("div", "painticon", buttons);
     paintme.id = "library_paintme";
-    paintme.onmousedown = Library.editResource;
+    paintme.onpointerdown = Library.editResource;
     var okbut = newHTML("div", "okicon", buttons);
     okbut.setAttribute("id", "okbut");
     var cancelbut = newHTML("div", "cancelicon", buttons);
-    cancelbut.onmousedown = Library.cancelPick;
+    cancelbut.onpointerdown = Library.cancelPick;
   }
 
   static cancelPick(e) {
@@ -240,7 +240,7 @@ export default class Library {
     function drawMe(dataurl) {
       img.src = dataurl;
     }
-    tb.onmousedown = function (evt) {
+    tb.onpointerdown = function (evt) {
       fcn(evt, tb);
     };
     return tb;
@@ -271,7 +271,7 @@ export default class Library {
     var pngPath = MediaLib.path.replace("svg", "png");
     img.src = pngPath + IO.getFilename(md5) + ".png";
 
-    tb.onmousedown = function (evt) {
+    tb.onpointerdown = function (evt) {
       fcn(evt, tb);
     };
     return tb;
@@ -303,7 +303,7 @@ export default class Library {
     ctx.fillStyle = ScratchJr.stagecolor;
     ctx.fillRect(0, 0, w, h);
     parent.appendChild(tb);
-    tb.onmousedown = function (evt) {
+    tb.onpointerdown = function (evt) {
       Library.selectAsset(evt, tb);
     };
   }
@@ -318,6 +318,9 @@ export default class Library {
   //selection
 
   static selectAsset(e, tb) {
+    if (!isPrimaryPointer(e)) {
+      return;
+    }
     tb.pt = JSON.stringify(Events.getTargetPoint(e));
     if (shaking && e.target.className == "deleteasset") {
       Library.removeFromAssetList();
@@ -328,20 +331,20 @@ export default class Library {
     if (tb.byme && tb.id != "none") {
       holdit(tb);
     }
-    tb.onmouseup = function (evt) {
+    tb.onpointerup = function (evt) {
       clickMe(evt, tb);
     };
-    window.onmouseup = function (evt) {
+    window.onpointerup = function (evt) {
       clickMe(evt, tb);
     };
-    window.onmousemove = function (evt) {
+    window.onpointermove = function (evt) {
       clearEvents(evt, tb);
     };
     function holdit() {
       var repeat = function () {
-        tb.onmouseup = undefined;
-        window.onmouseup = undefined;
-        window.onmousemove = undefined;
+        tb.onpointerup = undefined;
+        window.onpointerup = undefined;
+        window.onpointermove = undefined;
         timeoutEvent = undefined;
         Library.stopShaking();
         shaking = tb;
@@ -365,10 +368,10 @@ export default class Library {
         Library.unSelect(clickThumb);
       }
       timeoutEvent = undefined;
-      tb.onmouseup = undefined;
-      window.onmouseup = function () {
-        window.onmousemove = undefined;
-        window.onmouseup = undefined;
+      tb.onpointerup = undefined;
+      window.onpointerup = function () {
+        window.onpointermove = undefined;
+        window.onpointerup = undefined;
       };
     }
     function clickMe(e, tb) {
@@ -378,10 +381,10 @@ export default class Library {
       }
       Library.selectThisAsset(e, tb);
       timeoutEvent = undefined;
-      tb.onmouseup = undefined;
-      tb.onmouseup = undefined;
-      window.onmousemove = undefined;
-      window.onmouseup = undefined;
+      tb.onpointerup = undefined;
+      tb.onpointerup = undefined;
+      window.onpointermove = undefined;
+      window.onpointerup = undefined;
     }
   }
 
@@ -478,10 +481,10 @@ export default class Library {
       var thumbType = thumbID.substr(thumbID.length - 3);
       if (thumbType == "png") {
         gn("library_paintme").style.opacity = 0;
-        gn("library_paintme").onmousedown = null;
+        gn("library_paintme").onpointerdown = null;
       } else {
         gn("library_paintme").style.opacity = 1;
-        gn("library_paintme").onmousedown = Library.editResource;
+        gn("library_paintme").onpointerdown = Library.editResource;
       }
 
       tb.className = "assetbox on";
