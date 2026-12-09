@@ -41,7 +41,7 @@ export default class ScriptsPane {
         }
         ScratchJr.stage.currentPage.setCurrentSprite(gn(sprname).owner);
         currentsc.owner.activate();
-        currentsc.parentNode.onmousedown = function (evt) {
+        currentsc.parentNode.onpointerdown = function (evt) {
             currentsc.owner.scriptsMouseDown(evt);
         };
         scroll.update();
@@ -239,7 +239,7 @@ export default class ScriptsPane {
         if (Menu.openMenu) {
             return;
         }
-        if (isTablet && e.touches && (e.touches.length > 1)) {
+        if (e.isPrimary === false) {
             return;
         }
         e.preventDefault();
@@ -256,17 +256,17 @@ export default class ScriptsPane {
 
     static setDragBackgroundEvents (fcnmove, fcnup) {
         if (isTablet) { // setDragBackgroundEvents
-            window.onmousemove = function (evt) {
+            window.onpointermove = function (evt) {
                 fcnmove(evt);
             };
-            window.onmouseup = function (evt) {
+            window.onpointerup = function (evt) {
                 fcnup(evt);
             };
         } else {
-            window.onmousemove = function (evt) {
+            window.onpointermove = function (evt) {
                 fcnmove(evt);
             };
-            window.onmouseup = function (evt) {
+            window.onpointerup = function (evt) {
                 fcnup(evt);
             };
         }

@@ -36,11 +36,11 @@ export default class Undo {
         div.setAttribute('id', prefix + key);
         if (fcn) {
             if (isTablet) {
-                div.onmousedown = function (evt) {
+                div.onpointerdown = function (evt) {
                     fcn(evt);
                 };
             } else {
-                div.onmousedown = function (evt) {
+                div.onpointerdown = function (evt) {
                     fcn(evt);
                 };
             }
@@ -75,7 +75,7 @@ export default class Undo {
     ////////////////////////////////
 
     static prevStep (e) {
-        if (isTablet && e.touches && (e.touches.length > 1)) {
+        if (e.isPrimary === false) {
             return;
         }
         e.preventDefault();
@@ -96,7 +96,7 @@ export default class Undo {
     }
 
     static nextStep (e) {
-        if (isTablet && e.touches && (e.touches.length > 1)) {
+        if (e.isPrimary === false) {
             return;
         }
         e.preventDefault();

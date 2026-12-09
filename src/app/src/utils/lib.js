@@ -1,7 +1,7 @@
 export var frame; // eslint-disable-line import/no-mutable-exports
-// XXX: isTablet is legacy code that can be used to detect if we're running on a desktop browser
-// There are references to it throughout the codebase, should possibly be removed at some point
-export const isTablet = window.orientation != "undefined";
+// True on devices with a touch screen. Only used for touch friendly sizing
+// (hit tolerances, handle sizes); input handling itself is pointer based.
+export const isTablet = navigator.maxTouchPoints > 0;
 export const DEGTOR = Math.PI / 180;
 //export const WINDOW_INNER_HEIGHT = window.innerHeight;
 //export const WINDOW_INNER_WIDTH = window.innerWidth;
@@ -9,6 +9,15 @@ export const scaleMultiplier = 1.0; //WINDOW_INNER_HEIGHT / 768.0;
 
 export const isiOS = typeof AndroidInterface == "undefined";
 export const isAndroid = typeof AndroidInterface != "undefined";
+
+/**
+ * Returns true for the pointer that drives clicks and drags: the primary
+ * pointer (the mouse, or the first finger of a touch gesture) pressed with the
+ * main button. Extra fingers and right/middle mouse buttons return false.
+ */
+export function isPrimaryPointer(e) {
+  return e.isPrimary !== false && !(e.type === "pointerdown" && e.button > 0);
+}
 
 export function libInit() {
   frame = document.getElementById("frame");

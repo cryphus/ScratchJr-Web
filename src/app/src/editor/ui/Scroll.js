@@ -51,41 +51,41 @@ export default class Scroll {
 
         var me = this;
         if (isTablet) {
-            this.aup.onmousedown = function (e) {
+            this.aup.onpointerdown = function (e) {
                 me.scrolldown(e);
             };
         } else {
-            this.aup.onmousedown = function (e) {
+            this.aup.onpointerdown = function (e) {
                 me.scrolldown(e);
             };
         }
 
         if (isTablet) {
-            this.adown.onmousedown = function (e) {
+            this.adown.onpointerdown = function (e) {
                 me.scrollup(e);
             };
         } else {
-            this.adown.onmousedown = function (e) {
+            this.adown.onpointerdown = function (e) {
                 me.scrollup(e);
             };
         }
 
         if (isTablet) {
-            this.aleft.onmousedown = function (e) {
+            this.aleft.onpointerdown = function (e) {
                 me.scrollright(e);
             };
         } else {
-            this.aleft.onmousedown = function (e) {
+            this.aleft.onpointerdown = function (e) {
                 me.scrollright(e);
             };
         }
 
         if (isTablet) {
-            this.aright.onmousedown = function (e) {
+            this.aright.onpointerdown = function (e) {
                 me.scrollleft(e);
             };
         } else {
-            this.aright.onmousedown = function (e) {
+            this.aright.onpointerdown = function (e) {
                 me.scrollleft(e);
             };
         }
@@ -329,7 +329,7 @@ export default class Scroll {
     ////////////////////////////////////////////////////////////
 
     scrolldown (e) {
-        if (isTablet && e.touches && (e.touches.length > 1)) {
+        if (e.isPrimary === false) {
             return;
         }
         e.preventDefault();
@@ -357,7 +357,7 @@ export default class Scroll {
     }
 
     scrollup (e) {
-        if (isTablet && e.touches && (e.touches.length > 1)) {
+        if (e.isPrimary === false) {
             return;
         }
         e.preventDefault();
@@ -385,7 +385,7 @@ export default class Scroll {
     }
 
     scrollright (e) {
-        if (isTablet && e.touches && (e.touches.length > 1)) {
+        if (e.isPrimary === false) {
             return;
         }
         e.preventDefault();
@@ -413,7 +413,7 @@ export default class Scroll {
     }
 
     scrollleft (e) {
-        if (isTablet && e.touches && (e.touches.length > 1)) {
+        if (e.isPrimary === false) {
             return;
         }
         e.preventDefault();

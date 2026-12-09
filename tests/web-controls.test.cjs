@@ -11,6 +11,9 @@ function loadEvents() {
         .replace(/^import .*;$/m, '')
         .replace('export default class Events', 'class Events');
     const context = vm.createContext({
+        isPrimaryPointer: e => e.isPrimary !== false && !(e.type === 'pointerdown' && e.button > 0),
+        scaleMultiplier: 1,
+        setTimeout, clearTimeout,
         window: {getComputedStyle: el => ({webkitTransform: el.style.webkitTransform})},
         WebKitCSSMatrix: class {
             constructor(transform) {
@@ -21,6 +24,7 @@ function loadEvents() {
         }
     });
     vm.runInContext(source + '\nthis.Events = Events;', context);
+    context.Events.window = context.window;
     return context.Events;
 }
 
@@ -50,9 +54,35 @@ test('touch drag uses viewport coordinates even when page coordinates differ', (
         getBoundingClientRect: () => ({left: 0, top: 49, width: 100, height: 80})
     };
     Events.dragcanvas = block;
-    Events.centerDraggedBlock({touches: [{clientX: 200, clientY: 300, pageY: 700}]});
+    Events.centerDraggedBlock({pointerType: 'touch', clientX: 200, clientY: 300, pageX: 200, pageY: 700});
     assert.equal(block.left, 150);
     assert.equal(block.top, 211);
+});
+
+test('hit testing uses document coordinates so dragging works on a scrolled page', () => {
+    const Events = loadEvents();
+    const pt = Events.getTargetPoint({pointerType: 'mouse', clientX: 100, clientY: 20, pageX: 100, pageY: 420});
+    assert.equal(pt.x, 100);
+    assert.equal(pt.y, 420);
+});
+
+test('only the primary pointer with the main button starts a drag', () => {
+    const Events = loadEvents();
+    const window = Events.window;
+    const start = e => Events.startDrag(e, {}, () => {}, () => {}, () => {}, () => {});
+    start({pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 2, type: 'pointerdown', pageX: 0, pageY: 0});
+    assert.equal(window.onpointermove, undefined, 'right click must not start a drag');
+    start({pointerId: 2, pointerType: 'touch', isPrimary: false, button: 0, type: 'pointerdown', pageX: 0, pageY: 0});
+    assert.equal(window.onpointermove, undefined, 'a second finger must not start a drag');
+    start({pointerId: 3, pointerType: 'touch', isPrimary: true, button: 0, type: 'pointerdown', pageX: 0, pageY: 0});
+    assert.equal(typeof window.onpointermove, 'function');
+    assert.equal(typeof window.onpointercancel, 'function');
+    window.onpointermove({pointerId: 9, pageX: 500, pageY: 500});
+    assert.equal(Events.dragged, false, 'moves of other pointers are ignored');
+    window.onpointermove({pointerId: 3, pageX: 500, pageY: 500});
+    assert.equal(Events.dragged, true);
+    window.onpointerup({pointerId: 3, clientX: 500, clientY: 500});
+    assert.equal(window.onpointermove, undefined);
 });
 
 function loadAudio(muted) {

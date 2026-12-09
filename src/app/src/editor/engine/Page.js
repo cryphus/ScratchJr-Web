@@ -236,11 +236,11 @@ export default class Page {
         pq.textContent = this.num;
         newHTML('div', 'deletethumb', tb);
         if (isTablet) {
-            tb.onmousedown = function (evt) {
+            tb.onpointerdown = function (evt) {
                 Thumbs.pageMouseDown(evt);
             };
         } else {
-            tb.onmousedown = function (evt) {
+            tb.onpointerdown = function (evt) {
                 Thumbs.pageMouseDown(evt);
             };
         }

@@ -38,9 +38,9 @@ export default class Record {
         var buttons = newHTML('div', 'recordbuttons', actions);
         var okbut = newHTML('div', 'recorddone', buttons);
         if (isTablet) {
-            okbut.onmousedown = Record.saveSoundAndClose;
+            okbut.onpointerdown = Record.saveSoundAndClose;
         } else {
-            okbut.onmousedown = Record.saveSoundAndClose;
+            okbut.onpointerdown = Record.saveSoundAndClose;
         }
         var sc = newHTML('div', 'soundbox', modal);
         sc.setAttribute('id', 'soundbox');
@@ -90,11 +90,11 @@ export default class Record {
         button.setAttribute('id', prefix + key);
         if (fcn) {
             if (isTablet) {
-                button.onmousedown = function (evt) {
+                button.onpointerdown = function (evt) {
                     fcn(evt);
                 };
             } else {
-                button.onmousedown = function (evt) {
+                button.onpointerdown = function (evt) {
                     fcn(evt);
                 };
             }

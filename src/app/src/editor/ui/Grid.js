@@ -70,11 +70,11 @@ export default class Grid {
             dy += size;
         }
         if (isTablet) {
-            cnv.onmousedown = function (evt) {
+            cnv.onpointerdown = function (evt) {
                 ScratchJr.stage.mouseDown(evt);
             };
         } else {
-            cnv.onmousedown = function (evt) {
+            cnv.onpointerdown = function (evt) {
                 ScratchJr.stage.mouseDown(evt);
             };
         }
@@ -154,11 +154,11 @@ export default class Grid {
             position: 'absolute'
         });
         if (isTablet) {
-            cnv.onmousedown = function (evt) {
+            cnv.onpointerdown = function (evt) {
                 Grid.mouseDownOnCursor(evt);
             };
         } else {
-            cnv.onmousedown = function (evt) {
+            cnv.onpointerdown = function (evt) {
                 Grid.mouseDownOnCursor(evt);
             };
         }
@@ -170,9 +170,9 @@ export default class Grid {
         ctx.strokeRect(3, 3, size - 6, size - 6);
         ctx.fillRect(3, 3, size - 6, size - 6);
         if (isTablet) {
-            gc.onmousedown = Grid.mouseDownOnCursor;
+            gc.onpointerdown = Grid.mouseDownOnCursor;
         } else {
-            gc.onmousedown = Grid.mouseDownOnCursor;
+            gc.onpointerdown = Grid.mouseDownOnCursor;
         }
     }
 

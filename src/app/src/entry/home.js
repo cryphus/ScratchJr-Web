@@ -4,7 +4,7 @@ import iOS from '../iPad/iOS';
 import Lobby from '../lobby/Lobby';
 
 export function homeMain () {  // eslint-disable-line import/prefer-default-export
-    gn('logotab').onmousedown = homeGoBack;
+    gn('logotab').onpointerdown = homeGoBack;
     homeStrings();
     iOS.getsettings(doNext);
     function doNext (str) {

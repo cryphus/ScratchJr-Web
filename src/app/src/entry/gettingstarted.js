@@ -4,7 +4,7 @@ let place;
 
 export function gettingStartedMain () { // eslint-disable-line import/prefer-default-export
     gn('closeHelp').onclick = gettingStartedCloseMe;
-    gn('closeHelp').onmousedown = gettingStartedCloseMe;
+    gn('closeHelp').onpointerdown = gettingStartedCloseMe;
     var videoObj = gn('myVideo');
     if (isiOS) {
         // On iOS we can load from server
@@ -20,7 +20,7 @@ export function gettingStartedMain () { // eslint-disable-line import/prefer-def
 
     var urlvars = getUrlVars();
     place = urlvars.place;
-    document.onmousemove = function (e){
+    document.onpointermove = function (e){
         e.preventDefault();
     };
 }

@@ -8,8 +8,8 @@ import AppUsage from "../utils/AppUsage";
 export function indexMain() {
   // eslint-disable-line import/prefer-default-export
   console.log("Running Index main");
-  gn("gettings").onmousedown = indexGettingstarted;
-  gn("startcode").onmousedown = indexGohome;
+  gn("gettings").onpointerdown = indexGettingstarted;
+  gn("startcode").onpointerdown = indexGohome;
   ScratchAudio.init();
   var urlvars = getUrlVars();
   if (urlvars.back) {
@@ -23,14 +23,14 @@ export function indexMain() {
     gn("startButton").textContent = Localization.localize("PBS_START");
     gn("gettings").textContent = Localization.localize("PBS_HOW_TO");
 
-    gn("startButton").onmousedown = indexGohome;
-    gn("pbschars").onmousedown = indexGohome;
+    gn("startButton").onpointerdown = indexGohome;
+    gn("pbschars").onpointerdown = indexGohome;
 
-    gn("topbar-moreapps").onmousedown = indexMoreApps;
-    gn("topbar-settings").onmousedown = indexGoSettings;
-    gn("topbar-info").onmousedown = indexInfo;
+    gn("topbar-moreapps").onpointerdown = indexMoreApps;
+    gn("topbar-settings").onpointerdown = indexGoSettings;
+    gn("topbar-info").onpointerdown = indexInfo;
   } else {
-    gn("gear").onmousedown = indexGoSettings;
+    gn("gear").onpointerdown = indexGoSettings;
   }
 
   setTimeout(function () {
@@ -92,7 +92,7 @@ function indexLoadStart(afterUsage) {
   }
   gn("gettings").className = "gettings show";
   gn("startcode").className = "startcode show";
-  document.onmousemove = function (e) {
+  document.onpointermove = function (e) {
     e.preventDefault();
   };
   if (isAndroid) {
@@ -121,10 +121,10 @@ function indexLoadUsage() {
   gn("usageHome").className = "usageHome show";
   gn("usageOther").className = "usageOther show";
   gn("usageNoanswer").className = "usageNoanswer show";
-  gn("usageSchool").onmousedown = indexSetUsage;
-  gn("usageHome").onmousedown = indexSetUsage;
-  gn("usageOther").onmousedown = indexSetUsage;
-  gn("usageNoanswer").onmousedown = indexSetUsage;
+  gn("usageSchool").onpointerdown = indexSetUsage;
+  gn("usageHome").onpointerdown = indexSetUsage;
+  gn("usageOther").onpointerdown = indexSetUsage;
+  gn("usageNoanswer").onpointerdown = indexSetUsage;
 }
 
 function setClassOfElementById(id, className) {

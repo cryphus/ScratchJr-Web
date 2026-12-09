@@ -25,6 +25,17 @@ function loadSettings(settingsRoot, whenDone) {
   });
 }
 
+// The app implements its own dragging and long-press gestures, so the browser
+// must neither start a native drag-and-drop nor open a context menu for them.
+document.addEventListener("dragstart", (e) => {
+  e.preventDefault();
+});
+document.addEventListener("contextmenu", (e) => {
+  if (!e.target.closest("input, textarea, .web-project-bar")) {
+    e.preventDefault();
+  }
+});
+
 // App-wide entry-point
 window.onload = () => loadPage(window.scratchJrPage);
 

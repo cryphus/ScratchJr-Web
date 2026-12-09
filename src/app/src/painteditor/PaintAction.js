@@ -66,7 +66,7 @@ export default class PaintAction {
         if (!gn('layer1')) {
             return;
         }
-        if (evt.touches && (evt.touches.length > 1)) {
+        if (evt.isPrimary === false) {
             return;
         }
         PaintAction.clearDragGroup();
@@ -115,8 +115,8 @@ export default class PaintAction {
 
     static clearEvents () {
         currentShape = undefined;
-        window.onmousemove = undefined;
-        window.onmouseup = undefined;
+        window.onpointermove = undefined;
+        window.onpointerup = undefined;
     }
 
     static stopAction (e) {
@@ -152,13 +152,13 @@ export default class PaintAction {
     }
 
     static setEvents () {
-        window.onmousemove = function (evt) {
+        window.onpointermove = function (evt) {
             PaintAction.mouseMove(evt);
         };
-        window.onmouseup = function (evt) {
+        window.onpointerup = function (evt) {
             PaintAction.mouseUp(evt);
         };
-        window.ontouchcancel = function (evt) {
+        window.onpointercancel = function (evt) {
             PaintAction.mouseMove(evt);
             PaintAction.mouseUp(evt);
         };
@@ -309,7 +309,7 @@ export default class PaintAction {
 
 
     static selectMouseMove (evt) {
-        if (evt.touches && (evt.touches.length > 1)) {
+        if (evt.isPrimary === false) {
             return;
         }
         if (PaintAction.onBackground()) {

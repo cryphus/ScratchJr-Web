@@ -22,6 +22,16 @@ body {
     overflow-x: hidden;
 }
 
+/* Dragging, scrolling and long presses are handled by the app itself: the
+   browser must not pan, zoom or start a native drag on these elements. */
+html, body, .frame, .libframe, .paintframe {
+    touch-action: none;
+}
+
+img, svg, canvas, a {
+    -webkit-user-drag: none;
+}
+
 /* Set default, padding, margin and font-size on block elements */
 h1 {
     font-size: 1.23em;
