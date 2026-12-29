@@ -66,6 +66,27 @@ test('hit testing uses document coordinates so dragging works on a scrolled page
     assert.equal(pt.y, 420);
 });
 
+test('releasing over the scrolled palette overrides the script snap preview', () => {
+    const palette = {getBoundingClientRect: () => ({left: -135, right: 885, top: 365, bottom: 429})};
+    const block = {offsetWidth: 76, offsetHeight: 76};
+    const context = vm.createContext({
+        Events: loadEvents(),
+        gn: () => palette,
+        globalx: () => 0,
+        globaly: () => 0,
+        ScratchJr: {getActiveScript: () => ({owner: {flowCaret: {prev: {}}}})}
+    });
+    const paletteSource = fs.readFileSync(path.join(root, 'src/app/src/editor/ui/Palette.js'), 'utf8')
+        .replace(/^import\s[^;]*;\s*$/gm, '')
+        .replace('export default class Palette', 'class Palette');
+    const rectangleSource = fs.readFileSync(path.join(root, 'src/app/src/geom/Rectangle.js'), 'utf8')
+        .replace('export default class Rectangle', 'class Rectangle');
+    const Palette = vm.runInContext(rectangleSource + '\n' + paletteSource + '\nPalette;', context);
+
+    assert.equal(Palette.getLandingPlace(block, {clientX: 0, clientY: 420, pageX: 135, pageY: 560}), 'palette');
+    assert.equal(Palette.getLandingPlace(block, {clientX: 0, clientY: 429, pageX: 135, pageY: 569}), 'scripts');
+});
+
 test('only the primary pointer with the main button starts a drag', () => {
     const Events = loadEvents();
     const window = Events.window;

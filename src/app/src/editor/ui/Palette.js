@@ -590,11 +590,15 @@ export default class Palette {
   // move to scratch jr app
   static getLandingPlace(el, e, scale) {
     scale = typeof scale !== "undefined" ? scale : 1;
-    var sc = ScratchJr.getActiveScript().owner;
-    var pt = e ? Events.getTargetPoint(e) : null;
-    if (pt && !pt.x) {
-      pt = null;
+    // A release over the palette takes precedence over any script snap preview.
+    if (e) {
+      var paletteRect = gn("blockspalette").getBoundingClientRect();
+      if (e.clientX >= paletteRect.left && e.clientX <= paletteRect.right &&
+          e.clientY >= paletteRect.top && e.clientY < paletteRect.bottom) {
+        return "palette";
+      }
     }
+    var sc = ScratchJr.getActiveScript().owner;
     var box = new Rectangle(
       globalx(el) / scale,
       globaly(el) / scale,
@@ -619,9 +623,6 @@ export default class Palette {
       box2.overlapElemBy(box, 0.66) &&
       box2.hitRect({ x: box.x, y: box.y })
     ) {
-      return "palette";
-    }
-    if (pt && box2.hitRect(pt)) {
       return "palette";
     }
     if (Palette.overlapsWith(gn("blockspalette"), box)) {
